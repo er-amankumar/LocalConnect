@@ -16,14 +16,15 @@ const app = express();
 
 app.use(helmet());
 
+
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://local-connect-black.vercel.app",
-];
+  process.env.CLIENT_URL
+].filter(Boolean);
 
 app.use(cors({
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin) || origin === process.env.CLIENT_URL) {
+    if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 
@@ -31,6 +32,7 @@ app.use(cors({
   },
   credentials: true
 }));
+
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
