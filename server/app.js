@@ -17,21 +17,27 @@ const app = express();
 app.use(helmet());
 
 
+
 const allowedOrigins = [
   "http://localhost:5173",
+  "https://local-connect-smoky.vercel.app",
   process.env.CLIENT_URL
-].filter(Boolean);
+]
+  .filter(Boolean)
+  .map((url) => url.replace(/\/$/, ""));
 
 app.use(cors({
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ""))) {
       return callback(null, true);
     }
 
+    console.error("Blocked by CORS:", origin);
     return callback(new Error("Not allowed by CORS"));
   },
   credentials: true
 }));
+
 
 
 app.use(express.json({ limit: "1mb" }));
